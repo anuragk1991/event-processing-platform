@@ -5,6 +5,7 @@
 - [x] Event envelope and delivery semantics
 - [x] Kafka partition/order and replay policy
 - [x] Local Kafka KRaft and PostgreSQL Compose topology with health checks
+- [ ] Threat model and security checks
 
 ## M1 — Executable event ingestion
 - [ ] Node.js 24 + strict TypeScript project with locked package metadata
