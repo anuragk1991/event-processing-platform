@@ -1,0 +1,23 @@
+name: Validate local infrastructure
+
+on:
+  pull_request:
+    paths:
+      - "docker-compose.yml"
+      - ".github/workflows/validate-infrastructure.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docker-compose.yml"
+      - ".github/workflows/validate-infrastructure.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compose-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose model
+        run: docker compose -f docker-compose.yml config --quiet
