@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: events
       POSTGRES_USER: events_app
-      POSTGRES_PASSWORD: local_dev_only
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting Compose}
     ports:
       - "5432:5432"
     volumes:
