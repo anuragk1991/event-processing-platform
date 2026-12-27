@@ -2,8 +2,13 @@
 
 Requires Docker Engine and the Docker Compose plugin.
 
+Set a disposable local database password in the shell before starting services:
+
+    export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
     docker compose up -d
     docker compose ps
+
+The Compose file refuses to start if POSTGRES_PASSWORD is missing. Keep credentials in your local environment or an ignored .env file; never commit .env files. GitHub Actions supplies a throwaway validation-only value for configuration parsing.
 
 Endpoints:
 - PostgreSQL: localhost:5432, database events, user events_app
@@ -23,6 +28,6 @@ To destroy local synthetic data and Kafka records:
 
 The second command is destructive and must only be used for disposable local environments.
 
-Credentials are local-only placeholders. Never reuse them outside a developer workstation. No cloud resources, external Kafka cluster, production deployment, backup, restore drill or high-availability claim is part of this milestone.
+Kafka has no TLS/SASL in this local-only topology. No cloud resources, external Kafka cluster, production deployment, backup, restore drill or high-availability claim is part of this milestone.
 
-Limitations: no API/worker is wired yet; single-node Kafka cannot demonstrate replication/failover; TLS/SASL is not configured; volumes are not backups; resource limits will follow workload measurements.
+Limitations: no API/worker is wired yet; single-node Kafka cannot demonstrate replication/failover; volumes are not backups; resource limits will follow workload measurements.
