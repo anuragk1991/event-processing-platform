@@ -69,3 +69,14 @@ test("requires payload to be a JSON object rather than an array", () => {
   assert.equal(result.success, false);
   if (!result.success) assert.ok(result.errors.includes("payload must be an object"));
 });
+
+test("rejects impossible calendar dates instead of accepting Date.parse normalization", () => {
+  const result = validateEventEnvelope({
+    ...validEnvelope,
+    occurred_at: "2026-02-30T10:00:00.000Z",
+  });
+  assert.equal(result.success, false);
+  if (!result.success) {
+    assert.ok(result.errors.includes("occurred_at must be a valid UTC ISO-8601 timestamp"));
+  }
+});
