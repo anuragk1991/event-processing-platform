@@ -24,6 +24,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isValidUtcTimestamp(value: unknown): value is string {
+  if (
+    typeof value !== "string" ||
+    !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$/.test(value)
+  ) {
+    return false;
+  }
+
+  const parsed = Date.parse(value);
+  if (!Number.isFinite(parsed)) return false;
+
+  // Date.parse normalizes some impossible calendar dates (for example, February 30).
+  // Compare the calendar/time portion after parsing to reject those normalized values.
+  return new Date(parsed).toISOString().slice(0, 19) === value.slice(0, 19);
+}
+
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
