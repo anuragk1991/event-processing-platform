@@ -69,3 +69,36 @@ test("requires payload to be a JSON object rather than an array", () => {
   assert.equal(result.success, false);
   if (!result.success) assert.ok(result.errors.includes("payload must be an object"));
 });
+
+test("rejects impossible calendar dates instead of accepting Date.parse normalization", () => {
+  const result = validateEventEnvelope({
+    ...validEnvelope,
+    occurred_at: "2026-02-30T10:00:00.000Z",
+  });
+  assert.equal(result.success, false);
+  if (!result.success) {
+    assert.ok(result.errors.includes("occurred_at must be a valid UTC ISO-8601 timestamp"));
+  }
+});
+
+test("accepts leap days and preserves supported nanosecond timestamp precision", () => {
+  const result = validateEventEnvelope({
+    ...validEnvelope,
+    occurred_at: "2024-02-29T23:59:59.123456789Z",
+  });
+  assert.equal(result.success, true);
+});
+
+test("rejects February 29 in a non-leap year and out-of-range clock times", () => {
+  for (const occurred_at of [
+    "2025-02-29T12:00:00Z",
+    "2026-12-28T24:00:00Z",
+    "2026-12-28T10:60:00Z",
+  ]) {
+    const result = validateEventEnvelope({ ...validEnvelope, occurred_at });
+    assert.equal(result.success, false, occurred_at);
+    if (!result.success) {
+      assert.ok(result.errors.includes("occurred_at must be a valid UTC ISO-8601 timestamp"));
+    }
+  }
+});

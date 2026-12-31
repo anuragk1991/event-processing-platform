@@ -24,6 +24,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isValidUtcTimestamp(value: unknown): value is string {
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(value)
+  ) {
+    return false;
+  }
+
+  const parsed = Date.parse(value);
+  if (!Number.isFinite(parsed)) return false;
+
+  // Date.parse normalizes some impossible calendar dates (for example, February 30).
+  // Compare the calendar/time portion after parsing to reject those normalized values.
+  return new Date(parsed).toISOString().slice(0, 19) === value.slice(0, 19);
+}
+
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
@@ -48,11 +64,7 @@ export function validateEventEnvelope(input: unknown): ValidationResult {
   if (!Number.isSafeInteger(input.schema_version) || (input.schema_version as number) < 1) {
     errors.push("schema_version must be a positive safe integer");
   }
-  if (
-    typeof input.occurred_at !== "string" ||
-    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(input.occurred_at) ||
-    !Number.isFinite(Date.parse(input.occurred_at))
-  ) {
+  if (!isValidUtcTimestamp(input.occurred_at)) {
     errors.push("occurred_at must be a valid UTC ISO-8601 timestamp");
   }
   if (typeof input.tenant_id !== "string" || !UUID_PATTERN.test(input.tenant_id)) {
